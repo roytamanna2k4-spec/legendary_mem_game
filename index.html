@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Greek Memory Game</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f6f8;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .card {
+      width: 100px;
+      height: 100px;
+      background: #2c3e50;
+      color: white;
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .flipped {
+      background: #ecf0f1;
+      color: #2c3e50;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Greek Memory Game</h1>
+  <h3>Score: <span id="score">100</span></h3>
+
+  <div class="game-board" id="board"></div>
+
+  <script>
+    const symbols = ['α','β','γ','δ','ε','ζ','η','θ'];
+    let cards = [...symbols, ...symbols];
+    let first = null;
+    let second = null;
+    let score = 100;
+    let lock = false;
+
+    cards.sort(() => 0.5 - Math.random());
+
+    const board = document.getElementById("board");
+
+    cards.forEach(symbol => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerText = "";
+      card.dataset.symbol = symbol;
+      card.onclick = () => flip(card);
+      board.appendChild(card);
+    });
+
+    function flip(card) {
+      if (lock || card === first || card.classList.contains("flipped")) return;
+
+      card.classList.add("flipped");
+      card.innerText = card.dataset.symbol;
+
+      if (!first) {
+        first = card;
+        return;
+      }
+
+      second = card;
+      lock = true;
+
+      if (first.dataset.symbol === second.dataset.symbol) {
+        first = null;
+        second = null;
+        lock = false;
+      } else {
+        score -= 4;
+        document.getElementById("score").innerText = score;
+
+        setTimeout(() => {
+          first.innerText = "";
+          second.innerText = "";
+          first.classList.remove("flipped");
+          second.classList.remove("flipped");
+          first = null;
+          second = null;
+          lock = false;
+
+          if (score <= 0) {
+            alert("Game Over!");
+          }
+        }, 800);
+      }
+    }
+  </script>
+</body>
+</html>
